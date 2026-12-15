@@ -3,7 +3,12 @@
 Mesa Turnip (the open-source Vulkan driver for Adreno GPUs) for **Adreno 6xx**, packaged for
 Switch emulators and other apps that load custom drivers (adrenotools zip: `meta.json` + `libvulkan_freedreno.so`).
 
-## v2 (latest)
+## v2.1 (latest)
+
+The same driver as v2, built for **Android 9 and later**. v1 and v2 needed Android 11: they used the C library's C11 thread
+functions, so on Android 9 and 10 apps fell back to the system driver ([#1](../../issues/1)).
+
+## v2
 
 Everything from v1, plus:
 
