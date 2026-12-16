@@ -3,14 +3,22 @@
 Mesa Turnip (the open-source Vulkan driver for Adreno GPUs) for **Adreno 6xx**, packaged for
 Switch emulators and other apps that load custom drivers (adrenotools zip: `meta.json` + `libvulkan_freedreno.so`).
 
-## v2.1 (latest)
+## v3 (latest)
 
-The same driver as v2, built for **Android 9 and later**. v1 and v2 needed Android 11: they used the C library's C11 thread
-functions, so on Android 9 and 10 apps fell back to the system driver ([#1](../../issues/1)).
+Everything in v2, plus two changes that cut GPU and CPU time without changing the picture:
+
+- **Early depth rejection (LRZ) is kept across render passes** (`TU_LRZ_KEEP=0` turns it off). In system-memory rendering, stock Turnip turns LRZ
+  off for every later pass once a pass loses its depth-direction state; v3 counts direction writes correctly and, where the LRZ buffer can be
+  reset cheaply, starts the next pass with an empty LRZ instead of none. About 1.3 ms less GPU time per frame in one game on a 642L.
+- **Binds that repeat the bound state are skipped** (`TU_SAMESTATE=0` turns it off): the same descriptor sets, vertex buffers or push constant
+  bytes no longer rebuild the next draw's state groups.
+
+Tested on an Adreno 642L (Android 12): no picture changes seen in the games tested. Not tested on Adreno 7xx or 8xx.
+Source: `turnip-a6xx-ubwc-v3.patch` (against Mesa main `fe24cba`).
 
 ## v2
 
-Everything from v1, plus:
+For **Android 9 and later** (v1 needed Android 11: it used the C library's C11 thread functions, [#1](../../issues/1)). Everything from v1, plus:
 
 - **Zero clears of compressed images clear only the compression flags** (`TU_ZERO_FC=0` turns it off).
 - **Pipelines without a fragment shader drop unused vertex outputs** (`TU_DEPTHONLY_STRIP=0` turns it off): about 1 ms less GPU time per frame in shadow-heavy scenes.
@@ -20,7 +28,7 @@ Everything from v1, plus:
     instead of a flush per overlapping primitive. Large gains where it applies (13.8 to about 22.5 fps in one game on a 642L),
     but a few games show brief flashes with it, so it is off by default: turn it on for one game and watch the picture.
 
-Tested on an Adreno 642L (Android 12). The full source is `turnip-a6xx-ubwc-v2.patch` (against Mesa main `fe24cba`). Not tested on Adreno 7xx.
+Source: `turnip-a6xx-ubwc-v2.patch` (against Mesa main `fe24cba`).
 
 ## v1
 
